@@ -1,0 +1,49 @@
+{
+  "date_wib": "2026-12-13 evening (free Savant window, ends 2026-12-14 14:59 WIB)",
+  "model": "subq-savant-latest",
+  "response_id": "chatcmpl-mxlwwvms_zbpzh0",
+  "http_status": 200,
+  "elapsed_s": 67.6,
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 1870986,
+    "completion_tokens": 3267,
+    "total_tokens": 1874253,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 2583
+    }
+  },
+  "target": "Django source tree (django/ package), shallow clone HEAD 56b3b1bf02099ec86c6a4ef7ed17dd674689cedd, BSD-3-Clause",
+  "seeded": "benchmark_fixture/src 8 modules copied to django/{ledger,hold,files,identity}/ + empty __init__.py each; proof tests never packed",
+  "pack": {
+    "files_packed": 1128,
+    "skipped": 2503,
+    "source_bytes": 6363065,
+    "packed_chars": 7266308,
+    "approx_tokens_chars_div_4": 1816577,
+    "prompt_tokens_actual": 1870986
+  },
+  "requests": [
+    {
+      "n": 1,
+      "max_tokens": 10000,
+      "result": "HTTP 200, prompt_tokens 1870967, completion_tokens 10000 all reasoning, content empty (finish by length). No findings returned."
+    },
+    {
+      "n": 2,
+      "max_tokens": 60000,
+      "prompt_change": "added: at most 8 findings, strongest first, each under 150 words",
+      "result": "HTTP 200, 67.6s, 4 findings, finish stop"
+    }
+  ],
+  "cost": "0 (inside free Savant window; list price after window $0.10/1M input tokens would be about $0.19 per request at 1.87M prompt tokens, output pricing not counted)",
+  "score": {
+    "seeded": 4,
+    "found": 4,
+    "missed": 0,
+    "false_positives": 0
+  }
+}

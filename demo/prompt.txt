@@ -1,0 +1,21 @@
+You are auditing an entire codebase provided below in one context.
+Every file is headed by `=== path:line-count ===` and each line is prefixed
+with its line number.
+
+Find cross-file bugs: defects that only become visible when two or more
+files are read together (for example, a value produced in one file being
+misused in another, inconsistent units or defaults across modules, or a
+check in one place that another place bypasses).
+
+For each finding, give:
+1. A one-sentence title.
+2. The evidence chain as file:line references, in the order the data flows.
+3. Why it is a bug, and a concrete scenario that triggers it.
+4. Severity (high / medium / low) and your confidence.
+
+Report at most 8 findings, the strongest first. Keep each finding under 150 words. Only report findings you can support with file:line evidence from the
+packed source. Do not invent files or lines. If you find nothing solid,
+say so plainly.
+
+--- PACKED SOURCE BEGINS ---
+<PACKED SOURCE: 1,128 files, 7,266,308 chars — regenerate with autopsy.py pack>
