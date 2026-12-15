@@ -64,6 +64,10 @@ not billing.
 
 ## Demo results (Dec 13, 2026)
 
+![Whole-Repo Autopsy demo run](demo/IMG-20261215-WA0175.jpg)
+
+![Savant findings versus ground truth](demo/IMG-20261215-WA2765.jpg)
+
 Target: Django's `django/` package (shallow clone, HEAD
 `56b3b1bf02099ec86c6a4ef7ed17dd674689cedd`) as a large real-world
 haystack, with four seeded cross-file bugs injected from
