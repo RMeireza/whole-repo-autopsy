@@ -21,8 +21,8 @@ a live rerun unchanged once a key/budget is approved.
 
 | Run | TP | FP | FN | Precision | Recall | Runtime | Cost |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Savant demo, re-scored from saved verbatim response | 4 | 0 | 0 | 1.00 | 1.00 | 67.6 s | $0 (free window; ~$0.19 list) |
-| Deterministic baseline, real-defect patterns | 8 | 0 | 1 | 1.00 | 0.89 | <0.01 s | $0 |
+| Savant demo smoke check, re-scored saved response (n=1) | 4 | 0 | 0 | 4/4, CI 51–100% | 4/4, CI 51–100% | 67.6 s | $0 (free window; $0.1887 list) |
+| Deterministic baseline, real-defect patterns (15 cases) | 8 | 0 | 1 | 8/8, CI 67.6–100% | 8/9, CI 56.5–98.0% | <0.01 s | $0 |
 
 Baseline set: 15 cases in `cases.py` — 9 buggy, 6 fixed negative
 controls. Buggy patterns are original reconstructions of real defect
@@ -75,3 +75,6 @@ Django-scale pack), pack `cases.py` buggy+fixed files into a haystack
 the same way as the demo, run one Savant request, and grade with
 `run_benchmark.score()`. Until then, Savant's only measured number
 remains the seeded 4/4, 0 FP demo — stated as such.
+
+Evidence split, CIs, adjudication, short-context comparison, run
+ledger, scrub, and limits: `../EVIDENCE.md`.

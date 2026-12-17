@@ -28,10 +28,13 @@ Real-defect benchmark (`real_benchmark/`, $0, no API key): 15 cases,
 peer-length trust, cache-key identity omission, traversal, shared
 mutable, unit mismatch, SQL formatting, plus the symlink leak above)
 and 6 fixed negative controls. A disclosed deterministic baseline
-scored **precision 1.00, recall 0.89 (8/9, 0 false positives)** in
-<0.01 s; its one miss (cache key via local alias) is reported, not
-tuned away. The saved Savant response re-scores **4/4, 0 FP,
-precision/recall 1.00, 67.6 s, $0** under the same scorer. No live
+scored **precision 8/8 (Wilson 95% CI 67.6–100%), recall 8/9 = 0.889
+(Wilson 95% CI 56.5–98.0%), 0 FP on 6 fixed controls** in <0.01 s;
+its one miss (cache key via local alias) is reported, not tuned away.
+Separately, the saved Savant demo is a 4-case smoke check (n=1 run):
+4/4 found, 0 unseeded, Wilson 95% CI 51.0–100% — not parity with the
+15-case set. Full split, adjudication rules, short-context comparison,
+run ledger, and what-this-does-not-prove box: `EVIDENCE.md`. No live
 Savant rerun is claimed: the free window ended Dec 14 and no key or
 spend was approved; the harness grades a rerun unchanged (~$0.19
 input at list price for a Django-scale pack).
