@@ -1,0 +1,160 @@
+{
+  "generated": "local run, no network, no SUBQ_API_KEY",
+  "savant_demo_rescored": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "claimed": [
+      "files-path",
+      "identity-grants",
+      "ledger-cache",
+      "hold-unit"
+    ],
+    "missed": [],
+    "source": "demo/raw-response.md (Dec 13, 2026, saved verbatim)",
+    "findings_in_response": 4,
+    "prompt_tokens": 1870986,
+    "runtime_s": 67.6,
+    "cost_usd": 0,
+    "cost_note": "free Savant window; ~$0.19 input at list price"
+  },
+  "deterministic_baseline_real_patterns": {
+    "tp": 8,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.8889,
+    "claimed": [
+      "tar-slip",
+      "cache-key-ignores-user",
+      "check-before-normalize",
+      "shared-mutable-grants",
+      "unit-mismatch-ms-s",
+      "sql-format-injection",
+      "length-not-validated",
+      "symlink-pack-leak-own-repo"
+    ],
+    "missed": [
+      "cache-key-alias-ignores-user"
+    ],
+    "cases": 15,
+    "buggy_cases": 9,
+    "fixed_controls": 6,
+    "runtime_s": 0.0003,
+    "cost_usd": 0,
+    "note": "Deterministic pattern baseline on reconstructed real-defect patterns. Not a Savant score; perfect or near-perfect here would not generalize."
+  },
+  "per_case": [
+    {
+      "id": "tar-slip",
+      "buggy": true,
+      "detected": true,
+      "rule": "tar-slip: extractall without resolved-path guard",
+      "source": "Pattern of CVE-2007-4559 / 'tar slip': archive member names trusted during extraction, writing outside dest."
+    },
+    {
+      "id": "tar-slip-fixed",
+      "buggy": false,
+      "detected": false,
+      "rule": null,
+      "source": "Fixed control: member paths resolved and checked inside dest."
+    },
+    {
+      "id": "cache-key-ignores-user",
+      "buggy": true,
+      "detected": true,
+      "rule": "cache-key: recall(month) drops account identity",
+      "source": "Recurring real class: per-user response cached under a key that omits the user (vary-on / cache-key omission)."
+    },
+    {
+      "id": "cache-key-includes-user",
+      "buggy": false,
+      "detected": false,
+      "rule": null,
+      "source": "Fixed control: key includes account_id."
+    },
+    {
+      "id": "check-before-normalize",
+      "buggy": true,
+      "detected": true,
+      "rule": "path: check on raw path, normalize in another file",
+      "source": "Recurring path-traversal class: allowlist checked on the raw path, a different (normalized) path is opened."
+    },
+    {
+      "id": "normalize-before-check",
+      "buggy": false,
+      "detected": false,
+      "rule": null,
+      "source": "Fixed control: normalize first, then check."
+    },
+    {
+      "id": "shared-mutable-grants",
+      "buggy": true,
+      "detected": true,
+      "rule": "shared-mutable: shallow copy, nested list appended",
+      "source": "Recurring real class: shallow copy shares a nested list, privileges leak between requests/users."
+    },
+    {
+      "id": "deep-copied-grants",
+      "buggy": false,
+      "detected": false,
+      "rule": null,
+      "source": "Fixed control: nested list copied per profile."
+    },
+    {
+      "id": "unit-mismatch-ms-s",
+      "buggy": true,
+      "detected": true,
+      "rule": "unit: bare WINDOW added to monotonic seconds",
+      "source": "Recurring real class: duration tuned in milliseconds, consumed as seconds against a monotonic clock."
+    },
+    {
+      "id": "sql-format-injection",
+      "buggy": true,
+      "detected": true,
+      "rule": "sql: f-string formatted into execute()",
+      "source": "Recurring SQL-injection class: user input formatted into a query in a different module than the input handler."
+    },
+    {
+      "id": "length-not-validated",
+      "buggy": true,
+      "detected": true,
+      "rule": "length: peer length trusted, response padded to it",
+      "source": "Pattern of CVE-2014-0160 (Heartbleed): peer-supplied length trusted without checking bytes actually received."
+    },
+    {
+      "id": "symlink-pack-leak-own-repo",
+      "buggy": true,
+      "detected": true,
+      "rule": "symlink: read_bytes with no symlink/containment check",
+      "source": "Naturally occurring in this repo pre-fix (found Dec 17, 2026, unscripted): collect_files followed symlinks, so a link inside the repo packed a file outside it. See real_benchmark/README.md. Reconstruction of the pre-fix read path, not the fixed code."
+    },
+    {
+      "id": "cache-key-alias-ignores-user",
+      "buggy": true,
+      "detected": false,
+      "rule": null,
+      "source": "Same cache-key class, key built through a local alias. Included so the deterministic baseline has a realistic miss to report, not a tuned perfect score."
+    },
+    {
+      "id": "sql-parameterized",
+      "buggy": false,
+      "detected": false,
+      "rule": null,
+      "source": "Fixed control: bound parameter, no string formatting."
+    },
+    {
+      "id": "unit-ms-divided",
+      "buggy": false,
+      "detected": false,
+      "rule": null,
+      "source": "Fixed control: milliseconds explicitly converted to seconds."
+    }
+  ],
+  "live_savant_rerun": {
+    "status": "not run",
+    "reason": "No SUBQ_API_KEY in environment and no spend approved; free window ended Dec 14, 2026. Scorer above grades a rerun unchanged."
+  }
+}

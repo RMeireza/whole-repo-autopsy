@@ -45,8 +45,16 @@ TEXT_EXTS = {
     ".sh", ".bash", ".zsh", ".sql", ".graphql", ".proto",
     ".html", ".css", ".scss", ".vue", ".svelte",
     ".md", ".rst", ".txt", ".toml", ".yaml", ".yml", ".json",
-    ".ini", ".cfg", ".env.example", ".dockerfile",
+    ".ini", ".cfg",
 }
+
+# Names whose suffix alone doesn't identify them as packable text.
+# (".env.example" as a suffix entry never matches: Path.suffix is
+# ".example". That dead entry was an unscripted catch, Dec 17, 2026.)
+PACKABLE_NAMES = {"Dockerfile", "Makefile", "LICENSE", ".env.example"}
+
+# Never pack credential material, even if its extension is packable.
+SECRET_NAME_PARTS = ("credential", "secret", "id_rsa", ".pem", ".key")
 
 MAX_FILE_BYTES = 1_000_000  # skip anything larger (likely generated/data)
 
@@ -69,26 +77,45 @@ def looks_binary(data: bytes) -> bool:
 
 def collect_files(root: Path):
     """Yield (relative_path, text) for packable files under root, sorted."""
+    root = root.resolve()
     collected = []
     skipped = 0
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+        # Never descend into symlinked directories: a link inside the
+        # repo must not pack files outside it (unscripted catch,
+        # Dec 17, 2026; proven by tests/test_autopsy.py).
+        dirnames[:] = sorted(
+            d for d in dirnames
+            if d not in SKIP_DIRS and not (Path(dirpath) / d).is_symlink()
+        )
         for name in sorted(filenames):
             path = Path(dirpath) / name
-            if name in SKIP_FILES:
-                skipped += 1
-                continue
-            if path.suffix.lower() not in TEXT_EXTS and name not in (
-                "Dockerfile", "Makefile", "LICENSE",
+            if name in SKIP_FILES or any(
+                part in name.lower() for part in SECRET_NAME_PARTS
             ):
                 skipped += 1
                 continue
+            if path.suffix.lower() not in TEXT_EXTS \
+                    and name not in PACKABLE_NAMES \
+                    and not name.endswith(".env.example"):
+                skipped += 1
+                continue
+            # Symlink / containment / size checks BEFORE reading: the
+            # old code read the whole file first, so a link to a file
+            # outside the repo was packed and sent, and a huge file
+            # was loaded into memory before the size cap applied.
             try:
+                if path.is_symlink() or not path.resolve().is_relative_to(root):
+                    skipped += 1
+                    continue
+                if path.stat().st_size > MAX_FILE_BYTES:
+                    skipped += 1
+                    continue
                 data = path.read_bytes()
             except OSError:
                 skipped += 1
                 continue
-            if len(data) > MAX_FILE_BYTES or looks_binary(data):
+            if looks_binary(data):
                 skipped += 1
                 continue
             try:
@@ -151,17 +178,27 @@ For each finding, give:
 3. Why it is a bug, and a concrete scenario that triggers it.
 4. Severity (high / medium / low) and your confidence.
 
-Only report findings you can support with file:line evidence from the
-packed source. Do not invent files or lines. If you find nothing solid,
-say so plainly.
+Report at most 8 findings, the strongest first. Keep each finding
+under 150 words. Only report findings you can support with file:line
+evidence from the packed source. Do not invent files or lines. If you
+find nothing solid, say so plainly.
 
 --- PACKED SOURCE BEGINS ---
 """
 
+# The Dec 13 demo proved this matters: max_tokens=10000 was consumed
+# entirely by reasoning and returned empty content; 60000 succeeded.
+# build_request previously sent no max_tokens and no findings cap,
+# so the shipped command did not reproduce the demo (unscripted
+# catch, Dec 17, 2026).
+DEFAULT_MAX_TOKENS = 60000
 
-def build_request(packed: str, model: str) -> dict:
+
+def build_request(packed: str, model: str,
+                  max_tokens: int = DEFAULT_MAX_TOKENS) -> dict:
     return {
         "model": model,
+        "max_tokens": max_tokens,
         "messages": [
             {"role": "user", "content": AUDIT_PROMPT + packed},
         ],
@@ -190,7 +227,7 @@ def cmd_audit(args) -> int:
         Path(args.out).write_text(packed, encoding="utf-8")
     print_stats(stats, args.out)
 
-    payload = build_request(packed, args.model)
+    payload = build_request(packed, args.model, args.max_tokens)
     body = json.dumps(payload).encode("utf-8")
     print(f"model        : {args.model}")
     print(f"request bytes: {len(body):,}")
@@ -248,6 +285,11 @@ def main(argv=None) -> int:
     p_audit.add_argument("repo")
     p_audit.add_argument("--out", default=None, help="also write packed text here")
     p_audit.add_argument("--model", default=DEFAULT_MODEL)
+    p_audit.add_argument("--max-tokens", type=int,
+                         default=DEFAULT_MAX_TOKENS,
+                         help="completion budget incl. reasoning "
+                              "(default 60000; 10000 returned empty "
+                              "in the Dec 13 demo)")
     p_audit.set_defaults(func=cmd_audit)
 
     args = parser.parse_args(argv)

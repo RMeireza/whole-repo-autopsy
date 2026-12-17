@@ -6,6 +6,36 @@
 > One request, 1,870,986 prompt tokens, found 4 of 4 seeded cross-file
 > bugs, 0 false positives. Raw output and scoring in `demo/`.
 
+## Unscripted catch + real-bug benchmark (Dec 17, 2026)
+
+Not everything here was planted. Auditing our own shipped code
+against our own demo evidence found three naturally occurring
+defects, now fixed with regression tests (`tests/`):
+
+1. `build_request` sent no `max_tokens` and no findings cap, the two
+   settings the demo proved necessary (10,000 tokens eaten by
+   reasoning, empty content). The shipped command did not reproduce
+   the demo. Now defaults to `max_tokens=60000`, "at most 8 findings".
+2. `collect_files` followed symlinks: a link inside a repo packed a
+   file **outside** it, ready to send to the API. Proven locally,
+   then fixed (symlinks skipped, containment/size checked before
+   reading, credential-named files never packed).
+3. `.env.example` sat in the suffix set where it could never match
+   (`Path.suffix` is `.example`), so it was silently never packed.
+
+Real-defect benchmark (`real_benchmark/`, $0, no API key): 15 cases,
+9 buggy reconstructions of real defect patterns (tar-slip,
+peer-length trust, cache-key identity omission, traversal, shared
+mutable, unit mismatch, SQL formatting, plus the symlink leak above)
+and 6 fixed negative controls. A disclosed deterministic baseline
+scored **precision 1.00, recall 0.89 (8/9, 0 false positives)** in
+<0.01 s; its one miss (cache key via local alias) is reported, not
+tuned away. The saved Savant response re-scores **4/4, 0 FP,
+precision/recall 1.00, 67.6 s, $0** under the same scorer. No live
+Savant rerun is claimed: the free window ended Dec 14 and no key or
+spend was approved; the harness grades a rerun unchanged (~$0.19
+input at list price for a Django-scale pack).
+
 ## The problem
 
 Code-review assistants usually work by retrieval: embed the repo, fetch the
@@ -107,4 +137,7 @@ and the fix.
   code you are allowed to send.
 - **Small benchmark.** Four seeded bugs in one haystack is a demonstration,
   not a general code-review benchmark. Seeded modules are small and clean
-  compared with real defect sites.
+  compared with real defect sites. `real_benchmark/` adds real-defect
+  patterns with fixed controls, but its baseline is a pattern checker,
+  not Savant; Savant's only measured number remains the seeded demo
+  until a live rerun is run and scored.

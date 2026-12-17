@@ -54,6 +54,7 @@ python3 autopsy.py pack django/django --out packed.txt
 SUBQ_API_KEY=... python3 autopsy.py audit django/django
 ```
 
-Note: `autopsy.py` sends the base prompt in `prompt.txt` without the
-"at most 8 findings" cap added for request 2; add that line and a
-generous `max_tokens` for a like-for-like rerun.
+Note: as of Dec 17, 2026 `autopsy.py` sends the capped prompt in
+`prompt.txt` and defaults to `max_tokens=60000`, so a rerun is
+like-for-like with request 2 (before that fix it sent neither; see
+`../real_benchmark/README.md`).
