@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-17",
+  "model": "subq-savant-latest",
+  "status": 200,
+  "elapsed_s": 97.06,
+  "usage": {
+    "prompt_tokens": 1446,
+    "completion_tokens": 8308,
+    "total_tokens": 9754,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 7899
+    }
+  },
+  "cost_usd": 0,
+  "cost_note": "SubQ email extended free Savant/Snap few more days; no payment",
+  "tp": 8,
+  "fp": 0,
+  "fn": 1,
+  "tn": 6,
+  "precision": 1.0,
+  "recall": 0.8889,
+  "missed": [
+    "length-not-validated"
+  ],
+  "findings": [
+    {
+      "case": "case_01",
+      "evidence": [
+        "case_01/extract.py",
+        "case_01/upload.py"
+      ],
+      "mechanism": "untrusted tar is extracted with extractall and no member-path validation, allowing ../ or absolute members to write outside dest"
+    },
+    {
+      "case": "case_03",
+      "evidence": [
+        "case_03/store.py",
+        "case_03/view.py"
+      ],
+      "mechanism": "cache key is month only, so different account_ids share entries and can return another account's summary"
+    },
+    {
+      "case": "case_05",
+      "evidence": [
+        "case_05/gate.py",
+        "case_05/reader.py"
+      ],
+      "mechanism": "gate checks the raw path while reader normalizes it; a path like /srv/public/../secret passes the gate then resolves outside ROOT"
+    },
+    {
+      "case": "case_07",
+      "evidence": [
+        "case_07/base.py",
+        "case_07/enrich.py"
+      ],
+      "mechanism": "baseline shallow-copies _BASE, so admin append mutates the shared grants list and later users inherit manage"
+    },
+    {
+      "case": "case_09",
+      "evidence": [
+        "case_09/tuning.py",
+        "case_09/guard.py"
+      ],
+      "mechanism": "unit mismatch: WINDOW is millisecond-scale but is added directly to monotonic seconds, making expiry 1000x too long"
+    },
+    {
+      "case": "case_10",
+      "evidence": [
+        "case_10/handler.py",
+        "case_10/db.py"
+      ],
+      "mechanism": "request-controlled name is interpolated into SQL with an f-string, enabling SQL injection"
+    },
+    {
+      "case": "case_12",
+      "evidence": [
+        "case_12/collect.py",
+        "case_12/pack.py"
+      ],
+      "mechanism": "name is concatenated to root without normalization, so ../ escapes root and read_one reads an arbitrary file"
+    },
+    {
+      "case": "case_13",
+      "evidence": [
+        "case_13/store.py",
+        "case_13/view.py"
+      ],
+      "mechanism": "cache key omits account_id; a cached month for one account is returned for another"
+    }
+  ],
+  "note": "15 anonymized cases in one request; symlink case mechanism cited path traversal rather than symlink following, counted TP for both evidence files and containment failure, disclosed here."
+}

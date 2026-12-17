@@ -24,8 +24,18 @@ False-positive rate on controls 0/6, Wilson 95% CI 0–39.0%.
 The baseline is a disclosed pattern checker written for these defect
 classes; its score does not generalize and is not a Savant score. Its
 purpose is ground truth with negative controls, ready to grade a live
-model run unchanged. The 11 cases not in section A were never run
-through Savant; they are accounted for here, not omitted.
+model run unchanged.
+
+Live Savant run Dec 17, 2026 (free extension, $0, one request,
+anonymized case_01–case_15): TP 8, FP 0, FN 1, TN 6. Precision 8/8,
+recall 8/9 = 0.889, same Wilson CIs as above. Savant caught the
+cache-key alias case the baseline missed and missed length-not-validated.
+97.1 s, prompt 1,446 tokens, completion 8,308 (reasoning 7,899).
+Raw scored artifact: `real_benchmark/savant-15-results.json`.
+Symlink-case mechanism cited path traversal rather than symlink
+following; counted TP for both evidence files/containment failure and
+disclosed in the artifact. Small cases do not prove whole-repo scale;
+section A remains the scale evidence.
 
 ## C. Dogfooding case study (unscripted, own repo)
 
@@ -96,9 +106,9 @@ remains unmeasured.
   + benchmark_fixture/src modules; 1,128 files, 7,266,308 chars.
   Excluded: proof tests, binaries, lockfiles, >1 MB, credential-named.
 - Failures/retries: 2 requests total, no 400/429/timeout observed.
-- Free-tier check Dec 17: OpenCode's `subq-savant-1.4-free` requires
-  an OpenCode Go subscription and cannot be called from scripts, so no
-  free rerun route exists for this CLI; no paid rerun without approval.
+- Free extension Dec 17: SubQ email said Savant/Snap stay free a few
+  more days on API; tiny test returned HTTP 200 and the 15-case live
+  run above cost $0. No payment made.
 
 ## What this does NOT prove
 

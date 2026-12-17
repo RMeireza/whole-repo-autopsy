@@ -34,10 +34,10 @@ its one miss (cache key via local alias) is reported, not tuned away.
 Separately, the saved Savant demo is a 4-case smoke check (n=1 run):
 4/4 found, 0 unseeded, Wilson 95% CI 51.0–100% — not parity with the
 15-case set. Full split, adjudication rules, short-context comparison,
-run ledger, and what-this-does-not-prove box: `EVIDENCE.md`. No live
-Savant rerun is claimed: the free window ended Dec 14 and no key or
-spend was approved; the harness grades a rerun unchanged (~$0.19
-input at list price for a Django-scale pack).
+run ledger, and what-this-does-not-prove box: `EVIDENCE.md`. Live
+Savant 15-case run Dec 17 under SubQ free extension ($0): TP 8, FP 0,
+FN 1, TN 6, precision 8/8, recall 8/9, 97.1 s. Artifact:
+`real_benchmark/savant-15-results.json`.
 
 ## The problem
 
