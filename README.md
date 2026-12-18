@@ -142,5 +142,6 @@ and the fix.
   not a general code-review benchmark. Seeded modules are small and clean
   compared with real defect sites. `real_benchmark/` adds real-defect
   patterns with fixed controls, but its baseline is a pattern checker,
-  not Savant; Savant's only measured number remains the seeded demo
-  until a live rerun is run and scored.
+  not Savant. Savant was also run live on that 15-case set on Dec 17
+  (TP 8, FP 0, FN 1, TN 6; see `EVIDENCE.md`), but those small cases
+  do not prove whole-repo scale.
